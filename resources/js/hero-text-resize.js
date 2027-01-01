@@ -1,49 +1,45 @@
-export function updateHeaderFitty() {
-    const headerLogo = document.querySelector('header .flex-shrink-0 a');
-    if (!headerLogo) return;
-    fitty(headerLogo, {
-        minSize: 14,
-        maxSize: 48,
-    });
-}
 import fitty from 'fitty';
 
 let fittyInstances = [];
 
 export function cleanupFitty() {
     fittyInstances.forEach(instance => {
-        if (instance && instance.unsubscribe) {
-            instance.unsubscribe();
+        if (instance && typeof instance.unsubscribe === 'function') {
+            try {
+                instance.unsubscribe();
+            } catch (e) {
+                // Ignore if element was already detached
+            }
         }
     });
     fittyInstances = [];
 }
 
-export function initHeroTextResize() {
-    // Cleanup des instances précédentes
+/**
+ * Initialise Fitty uniquement sur le conteneur actif (évite de cibler
+ * l'ancien container Barba encore présent dans le DOM pendant le swap).
+ */
+export function initHeroTextResize(scope = document) {
     cleanupFitty();
-    
-    // Hero name element (page d'accueil)
-    const nameElement = document.getElementById('name-element');
+    if (!scope) return;
+
+    const nameElement = scope.querySelector('#name-element');
     if (nameElement) {
-        const instance = fitty(nameElement, {
+        fittyInstances.push(fitty(nameElement, {
             minSize: 24,
             maxSize: 220,
             multiLine: false,
-            observeMutations: false
-        });
-        fittyInstances.push(instance);
+            observeMutations: false,
+        }));
     }
-    
-    // Project title element (pages projet)
-    const projectTitleElement = document.getElementById('project-title-element');
+
+    const projectTitleElement = scope.querySelector('#project-title-element');
     if (projectTitleElement) {
-        const instance = fitty(projectTitleElement, {
+        fittyInstances.push(fitty(projectTitleElement, {
             minSize: 32,
             maxSize: 120,
             multiLine: false,
-            observeMutations: false
-        });
-        fittyInstances.push(instance);
+            observeMutations: false,
+        }));
     }
 }

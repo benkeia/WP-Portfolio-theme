@@ -75,7 +75,13 @@ class ProjectFilters {
         this.updateIndicators(false);
 
         // Recalculer les barres si la fenêtre change de taille ou après chargement des fonts
-        this.handleResize = () => this.updateIndicators(false);
+        this.handleResize = () => {
+            if (!this.grid.isConnected) {
+                window.removeEventListener('resize', this.handleResize);
+                return;
+            }
+            this.updateIndicators(false);
+        };
         window.addEventListener('resize', this.handleResize);
         requestAnimationFrame(() => this.updateIndicators(false));
         if (document.fonts && document.fonts.ready) {
