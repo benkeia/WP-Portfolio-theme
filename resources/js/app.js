@@ -10,7 +10,7 @@ import './page-transition.js';
 import { initTypewriter } from './typewritter.js';
 import { initAboutReveal } from './about-reveal.js';
 import './keypad-404.js';
-import ProjectFilters from './project-filters.js';
+import { initProjectFilters } from './project-filters.js';
 
 // Sécurité Globale : Forcer la visibilité peu importe ce qui plante
 const SAFETY_TIMEOUT = 2500;
@@ -111,7 +111,5 @@ window.addEventListener('DOMContentLoaded', function () {
     }
 
     // Initialise les filtres projets si la grille existe
-    if (document.getElementById('projects-grid')) {
-        new ProjectFilters();
-    }
+    initProjectFilters(document);
 });

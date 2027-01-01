@@ -11,7 +11,7 @@
 /* FONTS */
 @font-face {
   font-family: 'Wikolia Pixel';
-  src: url('/wp-content/themes/Portfolio/resources/font/wikoliapixel-regular.otf') format('opentype');
+  src: url('../font/wikoliapixel-regular.otf') format('opentype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -133,4 +133,82 @@ body {
 .iframe-container iframe {
     width: 100%;
     height: 100%;
+}
+
+/* ========================================================================== */
+/* ARCHIVE PROJETS - Filtres & Tri (minimaliste)                              */
+/* ========================================================================== */
+
+.filter-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    padding: 0.25rem 0;
+    border: none;
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    color: #737373; /* neutral-500 */
+    font-size: 0.875rem;
+    font-weight: 300;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+
+.filter-btn:hover {
+    color: #e5e5e5; /* neutral-200 */
+}
+
+.filter-btn:focus-visible {
+    outline: 1px solid #a3a3a3;
+    outline-offset: 4px;
+}
+
+.filter-btn.active {
+    color: #fafafa; /* neutral-50 */
+    font-weight: 400;
+}
+
+.filter-indicator {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    width: 0;
+    background-color: #fafafa;
+    pointer-events: none;
+    will-change: transform, width;
+}
+
+.filter-btn.is-empty:not(.active) {
+    opacity: 0.35;
+}
+
+.filter-btn .count {
+    font-size: 0.6875rem;
+    font-weight: 300;
+    color: #525252; /* neutral-600 */
+    transition: color 160ms ease;
+}
+
+.filter-btn.active .count {
+    color: #a3a3a3; /* neutral-400 */
+}
+
+.filter-reset-btn {
+    padding: 0.2rem 0;
+    border: none;
+    border-bottom: 1px solid #525252;
+    background: transparent;
+    color: #a3a3a3;
+    font-size: 0.75rem;
+    font-weight: 300;
+    cursor: pointer;
+    transition: color 160ms ease, border-color 160ms ease;
+}
+
+.filter-reset-btn:hover {
+    color: #ffffff;
+    border-bottom-color: #ffffff;
 }

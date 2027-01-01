@@ -34,6 +34,9 @@ if (is_file(__DIR__ . '/vendor/autoload_packages.php')) {
 // Charge le Design System
 require_once get_template_directory() . '/inc/design-system.php';
 
+// Charge le module AI & Agent Readiness (JSON-LD, Markdown, WebMCP, MCP)
+require_once get_template_directory() . '/inc/ai-readiness.php';
+
 function tailpress(): TailPress\Framework\Theme
 {
     return TailPress\Framework\Theme::instance()

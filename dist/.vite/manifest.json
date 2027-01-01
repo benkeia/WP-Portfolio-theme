@@ -12,17 +12,21 @@
     "src": "node_modules/lightgallery/fonts/lg.woff"
   },
   "resources/css/app.css": {
-    "file": "assets/app-a47vzilF.css",
+    "file": "assets/app-CTjEmyk-.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/css/editor-style.css": {
-    "file": "assets/editor-style-DojlnDso.css",
+    "file": "assets/editor-style-Ck-Mm3QG.css",
     "src": "resources/css/editor-style.css",
     "isEntry": true
   },
+  "resources/font/wikoliapixel-regular.otf": {
+    "file": "assets/wikoliapixel-regular-Bo5a7WEW.otf",
+    "src": "resources/font/wikoliapixel-regular.otf"
+  },
   "resources/js/app.js": {
-    "file": "assets/app-DU8JLGUk.js",
+    "file": "assets/app-C0DDPVEL.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

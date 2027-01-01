@@ -5,6 +5,7 @@ import { initHeroTextResize, cleanupFitty } from "./hero-text-resize.js";
 import { initTextReveal, cleanupTextReveal } from "./text-reveal.js";
 import { initGallery, cleanupGallery } from "./gallery.js";
 import { initAboutReveal, cleanupAboutReveal } from "./about-reveal.js";
+import { initProjectFilters } from "./project-filters.js";
 
 // --- CONFIG ---
 const TRANSITION_EL = ".tt-page-transition";
@@ -42,14 +43,24 @@ function updateActiveMenu(nextUrl) {
     });
 }
 
-function initLegoSceneIfNeeded(scope = document) {
-    const container = scope.querySelector('#lego-canvas-container');
+let legoObserver = null;
+
+function loadLegoSimulation(container) {
     if (!container || legoSimulationInstance || legoLoading) return;
-    
+
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn && (conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g')) {
+        return;
+    }
+
     legoLoading = true;
     import("./lego-scene.js")
         .then(({ LegoSimulation }) => {
             requestAnimationFrame(() => {
+                if (!document.body.contains(container)) {
+                    legoLoading = false;
+                    return;
+                }
                 legoSimulationInstance = new LegoSimulation(container);
                 window.legoSimulation = legoSimulationInstance;
                 legoLoading = false;
@@ -61,7 +72,34 @@ function initLegoSceneIfNeeded(scope = document) {
         });
 }
 
+function initLegoSceneIfNeeded(scope = document) {
+    const container = scope.querySelector('#lego-canvas-container');
+    if (!container || legoSimulationInstance || legoLoading) return;
+
+    if (legoObserver) {
+        legoObserver.disconnect();
+        legoObserver = null;
+    }
+
+    if ('IntersectionObserver' in window) {
+        legoObserver = new IntersectionObserver((entries, observer) => {
+            if (entries.some(entry => entry.isIntersecting)) {
+                observer.disconnect();
+                legoObserver = null;
+                loadLegoSimulation(container);
+            }
+        }, { rootMargin: '250px 0px' });
+        legoObserver.observe(container);
+    } else {
+        loadLegoSimulation(container);
+    }
+}
+
 function destroyLegoScene() {
+    if (legoObserver) {
+        legoObserver.disconnect();
+        legoObserver = null;
+    }
     if (legoSimulationInstance) {
         legoSimulationInstance.destroy();
         legoSimulationInstance = null;
@@ -89,6 +127,8 @@ if (!window.__barbaInitialized) {
         
         const aboutReveal = document.querySelector('#about-reveal');
         if (aboutReveal) initAboutReveal();
+
+        initProjectFilters(document);
         
         if (window.initMenuToggle) window.initMenuToggle();
     }
@@ -245,6 +285,10 @@ if (!window.__barbaInitialized) {
             const aboutReveal = data.next.container.querySelector('#about-reveal');
             if (aboutReveal) initAboutReveal();
           } catch(e) { console.warn('[Barba] initAboutReveal error:', e); }
+
+          try {
+            initProjectFilters(data.next.container);
+          } catch(e) { console.warn('[Barba] initProjectFilters error:', e); }
           
           try { if (window.initMenuToggle) window.initMenuToggle(); } catch(e) { console.warn('[Barba] initMenuToggle error:', e); }
           

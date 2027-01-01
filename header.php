@@ -18,7 +18,7 @@
                         class="flex-shrink-0 transition-all duration-300 md:block w-auto flex items-center">
                         <a href="<?php echo esc_url(home_url('/')); ?>"
                             class="text-neutral-50 text-sm font-light hover:text-white transition-colors duration-300 no-underline">
-                            mynameisbapt.ist
+                            Baptiste SAEGAERT
                         </a>
                     </div>
                     <nav id="primary-navigation"
@@ -36,10 +36,10 @@
                         );
                         ?>
                         <style>
-                        #primary-navigation a,
-                        .flex-shrink-0 a {
-                            text-decoration: none !important;
-                        }
+                            #primary-navigation a,
+                            .flex-shrink-0 a {
+                                text-decoration: none !important;
+                            }
                         </style>
                         <div id="magic-line" class="absolute h-0.5 bg-white transition-all duration-300 md:block"
                             style="bottom: -5px;"></div>
@@ -51,8 +51,8 @@
                         <button type="button" id="primary-menu-toggle"
                             class="text-neutral-400 hover:text-white flex items-center justify-center">
                             <span class="sr-only">Open main menu</span>
-                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
-                                aria-hidden="true">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                             </svg>

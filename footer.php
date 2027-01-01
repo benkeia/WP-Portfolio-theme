@@ -6,18 +6,17 @@
         <div class="flex flex-col md:flex-row justify-between items-center md:items-start gap-6">
 
             <!-- Footer Menu -->
-            <nav id="footer-navigation" class="flex flex-col items-center md:items-start gap-4">
-                <?php
-                if (has_nav_menu('footer')) {
-                    wp_nav_menu(array(
-                        'theme_location' => 'footer',
-                        'container'      => false,
-                        'menu_class'     => 'flex flex-row flex-wrap justify-center md:justify-start gap-6 list-none p-0 m-0',
-                        'fallback_cb'    => false,
-                        'depth'          => 1,
-                    ));
-                }
-                ?>
+            <nav id="footer-navigation" aria-label="Navigation de pied de page" class="flex flex-col items-center md:items-start gap-4">
+                <ul class="flex flex-row flex-wrap justify-center md:justify-start gap-6 list-none p-0 m-0">
+                    <li><a href="<?php echo esc_url(home_url('/')); ?>">Accueil</a></li>
+                    <li><a href="<?php echo esc_url(home_url('/a-propos/')); ?>">À propos</a></li>
+                    <li><a href="<?php echo esc_url(home_url('/projet/')); ?>">Projets</a></li>
+                    <li><a href="<?php echo esc_url(home_url('/contact/')); ?>">Contact</a></li>
+                    <li><a href="<?php echo esc_url(home_url('/mentions-legales/')); ?>">Mentions légales</a></li>
+                </ul>
+                <div class="flex flex-row flex-wrap justify-center md:justify-start items-center gap-4 text-sm font-light text-neutral-400">
+                    <span>Développeur web basé en Normandie</span>
+                </div>
                 <style>
                     #footer-navigation a {
                         text-decoration: none !important;
