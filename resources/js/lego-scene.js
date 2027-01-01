@@ -163,7 +163,7 @@ class LegoSimulation {
         ctx.font = '8px Arial';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('Je ne m’attendais vraiment pas à vous voir ici...', canvas.width / 2, canvas.height / 2);
+        ctx.fillText('option/alt + G pour une surprise ;)', canvas.width / 2, canvas.height / 2);
         
         // Créer la texture
         const texture = new CanvasTexture(canvas);
