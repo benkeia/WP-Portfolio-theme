@@ -16,6 +16,23 @@ $all_projects_query = new WP_Query(array(
     'orderby'        => array('menu_order' => 'ASC', 'date' => 'DESC'),
 ));
 
+// Trier côté serveur dans le même ordre par défaut que le JS (date-desc : année ACF desc, puis timestamp desc)
+// afin qu'aucune carte ne bouge au chargement de la page.
+$ordered_projects = $all_projects_query->posts;
+if (!empty($ordered_projects)) {
+    usort($ordered_projects, function ($a, $b) {
+        $year_a = trim((string) get_field('annee', $a->ID));
+        $year_b = trim((string) get_field('annee', $b->ID));
+        $ya = is_numeric($year_a) ? (int) $year_a : (int) get_the_date('Y', $a);
+        $yb = is_numeric($year_b) ? (int) $year_b : (int) get_the_date('Y', $b);
+        if ($ya !== $yb) {
+            return $yb <=> $ya;
+        }
+        return (int) get_the_date('U', $b) <=> (int) get_the_date('U', $a);
+    });
+    $all_projects_query->posts = $ordered_projects;
+}
+
 $domaines = get_terms(array(
     'taxonomy'   => 'domaine',
     'hide_empty' => true,

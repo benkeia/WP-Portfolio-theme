@@ -82,9 +82,12 @@ class ProjectFilters {
             document.fonts.ready.then(() => this.updateIndicators(false));
         }
 
-        // Application initiale sans animation de sortie
+        // Application initiale : ne réordonne le DOM que si des paramètres URL sont actifs
+        const hasUrlState = Boolean(urlDomaine || urlTech || urlSort);
         const initialProjects = this.getFilteredAndSortedProjects();
-        this.applyDomOrder(initialProjects);
+        if (hasUrlState) {
+            this.applyDomOrder(initialProjects);
+        }
         this.updateResultUI(initialProjects.length);
     }
 
