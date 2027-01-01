@@ -1,6 +1,5 @@
 import barba from "@barba/core";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { initTypewriter } from "./typewritter.js";
 import { initHeroTextResize, cleanupFitty } from "./hero-text-resize.js";
 import { initTextReveal, cleanupTextReveal } from "./text-reveal.js";
@@ -11,297 +10,302 @@ import { initProjectFilters } from "./project-filters.js";
 // --- CONFIG ---
 const TRANSITION_EL = ".tt-page-transition";
 const ITEM_CLASS = ".tt-ptr-item";
-const GRID_ROWS = 4;
-const GRID_COLS = 6;
-const ITEM_COUNT = GRID_ROWS * GRID_COLS; // 24 tuiles GPU au lieu de 72
+const ITEM_COUNT = 72; 
 
-// --- STATE ---
+// --- VARIABLES ---
 let legoSimulationInstance = null;
 let legoLoading = false;
-let legoObserver = null;
-let legoTimer = null;
 
 // --- HELPERS ---
 function ensureGridOverlay() {
   const container = document.querySelector(TRANSITION_EL);
-  if (!container) return [];
-  if (container.childElementCount !== ITEM_COUNT) {
-    container.textContent = "";
-    const frag = document.createDocumentFragment();
-    for (let i = 0; i < ITEM_COUNT; i++) {
-      const div = document.createElement("div");
-      div.className = "tt-ptr-item";
-      frag.appendChild(div);
-    }
-    container.appendChild(frag);
+  if (!container || container.childElementCount >= ITEM_COUNT) return;
+
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < ITEM_COUNT; i++) {
+    const div = document.createElement("div");
+    div.classList.add("tt-ptr-item");
+    frag.appendChild(div);
   }
-  return container.querySelectorAll(ITEM_CLASS);
+  container.appendChild(frag);
 }
 
 function updateActiveMenu(nextUrl) {
-  let currentPath = "/";
-  try {
-    currentPath = new URL(nextUrl).pathname.replace(/\/$/, "") || "/";
-  } catch {
-    return;
-  }
+    const currentPath = new URL(nextUrl).pathname.replace(/\/$/, "");
+    const navLinks = document.querySelectorAll('#primary-navigation .menu-item a');
 
-  document.querySelectorAll('#primary-navigation .menu-item a').forEach(link => {
-    try {
-      const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/$/, "") || "/";
-      const parentLi = link.closest('.menu-item');
-      if (parentLi) {
-        parentLi.classList.toggle('current-menu-item', linkPath === currentPath);
-      }
-    } catch {
-      // Ignore non-HTTP links (mailto:, tel:, etc.)
-    }
-  });
+    navLinks.forEach(link => {
+        const linkPath = new URL(link.href).pathname.replace(/\/$/, "");
+        const parentLi = link.closest('.menu-item');
+        if (parentLi) {
+            parentLi.classList.toggle('current-menu-item', linkPath === currentPath);
+        }
+    });
 }
 
-function removeLoader() {
-  const loader = document.querySelector('.site-loader');
-  if (loader) loader.remove();
-}
+let legoObserver = null;
 
 function loadLegoSimulation(container) {
-  if (!container || legoSimulationInstance || legoLoading) return;
+    if (!container || legoSimulationInstance || legoLoading) return;
 
-  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  if (conn && (conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g')) {
-    return;
-  }
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn && (conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g')) {
+        return;
+    }
 
-  legoLoading = true;
-  import("./lego-scene.js")
-    .then(({ LegoSimulation }) => {
-      requestAnimationFrame(() => {
-        if (!document.body.contains(container)) {
-          legoLoading = false;
-          return;
-        }
-        legoSimulationInstance = new LegoSimulation(container);
-        window.legoSimulation = legoSimulationInstance;
-        legoLoading = false;
-      });
-    })
-    .catch(err => {
-      console.error('[Lego] Failed to load:', err);
-      legoLoading = false;
-    });
+    legoLoading = true;
+    import("./lego-scene.js")
+        .then(({ LegoSimulation }) => {
+            requestAnimationFrame(() => {
+                if (!document.body.contains(container)) {
+                    legoLoading = false;
+                    return;
+                }
+                legoSimulationInstance = new LegoSimulation(container);
+                window.legoSimulation = legoSimulationInstance;
+                legoLoading = false;
+            });
+        })
+        .catch(err => {
+            console.error('[Lego] Failed to load:', err);
+            legoLoading = false;
+        });
 }
 
 function initLegoSceneIfNeeded(scope = document) {
-  if (!scope) return;
-  const container = scope.querySelector('#lego-canvas-container');
-  if (!container || legoSimulationInstance || legoLoading) return;
+    const container = scope.querySelector('#lego-canvas-container');
+    if (!container || legoSimulationInstance || legoLoading) return;
 
-  if (legoObserver) {
-    legoObserver.disconnect();
-    legoObserver = null;
-  }
-
-  if ('IntersectionObserver' in window) {
-    legoObserver = new IntersectionObserver((entries, observer) => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        observer.disconnect();
+    if (legoObserver) {
+        legoObserver.disconnect();
         legoObserver = null;
-        loadLegoSimulation(container);
-      }
-    }, { rootMargin: '250px 0px' });
-    legoObserver.observe(container);
-  } else {
-    loadLegoSimulation(container);
-  }
-}
-
-function scheduleLegoInit(scope = document, delay = 250) {
-  if (legoTimer) clearTimeout(legoTimer);
-  legoTimer = setTimeout(() => {
-    legoTimer = null;
-    if ('requestIdleCallback' in window) {
-      requestIdleCallback(() => initLegoSceneIfNeeded(scope), { timeout: 2500 });
-    } else {
-      initLegoSceneIfNeeded(scope);
     }
-  }, delay);
+
+    if ('IntersectionObserver' in window) {
+        legoObserver = new IntersectionObserver((entries, observer) => {
+            if (entries.some(entry => entry.isIntersecting)) {
+                observer.disconnect();
+                legoObserver = null;
+                loadLegoSimulation(container);
+            }
+        }, { rootMargin: '250px 0px' });
+        legoObserver.observe(container);
+    } else {
+        loadLegoSimulation(container);
+    }
 }
 
 function destroyLegoScene() {
-  if (legoTimer) {
-    clearTimeout(legoTimer);
-    legoTimer = null;
-  }
-  if (legoObserver) {
-    legoObserver.disconnect();
-    legoObserver = null;
-  }
-  if (legoSimulationInstance) {
-    legoSimulationInstance.destroy();
-    legoSimulationInstance = null;
-    window.legoSimulation = null;
-  }
-}
-
-function initPageFeatures(scope = document) {
-  try { initTypewriter(); } catch (e) { console.warn('[Page] initTypewriter error:', e); }
-  try { initGallery(); } catch (e) { console.warn('[Page] initGallery error:', e); }
-  try { initAboutReveal(); } catch (e) { console.warn('[Page] initAboutReveal error:', e); }
-  try { initProjectFilters(scope); } catch (e) { console.warn('[Page] initProjectFilters error:', e); }
-  try { if (window.initMenuToggle) window.initMenuToggle(); } catch (e) { console.warn('[Page] initMenuToggle error:', e); }
-}
-
-function initFittyWhenReady(scope = document) {
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => {
-      if (document.body.contains(scope)) {
-        initHeroTextResize(scope);
-      }
-    });
-  } else {
-    initHeroTextResize(scope);
-  }
+    if (legoObserver) {
+        legoObserver.disconnect();
+        legoObserver = null;
+    }
+    if (legoSimulationInstance) {
+        legoSimulationInstance.destroy();
+        legoSimulationInstance = null;
+        window.legoSimulation = null;
+    }
 }
 
 // --- GUARD (Hostinger / LiteSpeed Cache) ---
 if (!window.__barbaInitialized) {
-  window.__barbaInitialized = true;
+    window.__barbaInitialized = true;
+    
+    ensureGridOverlay();
+    initTypewriter();
+    updateActiveMenu(window.location.href);
 
-  ensureGridOverlay();
-  updateActiveMenu(window.location.href);
+    // --- LOGIQUE MOBILE ---
+    function initMobileFeatures() {
+        const loader = document.querySelector('.site-loader');
+        if (loader) loader.style.display = 'none';
 
-  // --- MOBILE (pas de transition grille, légèreté max) ---
-  function initMobileFeatures() {
-    removeLoader();
-    initFittyWhenReady(document);
-    initTextReveal(document);
-    initPageFeatures(document);
-  }
+        initHeroTextResize();
+        initTextReveal();
+        initGallery();
+        initTypewriter();
+        
+        const aboutReveal = document.querySelector('#about-reveal');
+        if (aboutReveal) initAboutReveal();
 
-  if (window.innerWidth < 768) {
-    if (document.readyState === 'loading') {
-      document.addEventListener("DOMContentLoaded", initMobileFeatures, { once: true });
-    } else {
-      initMobileFeatures();
+        initProjectFilters(document);
+        
+        if (window.initMenuToggle) window.initMenuToggle();
     }
-  } else {
-    // --- DESKTOP (Barba SPA avec grille GPU 6x4) ---
-    barba.init({
-      debug: false,
-      timeout: 7000,
 
+    if (window.innerWidth < 768) {
+        if (document.readyState === 'loading') {
+            document.addEventListener("DOMContentLoaded", initMobileFeatures);
+        } else {
+            initMobileFeatures();
+        }
+    } else {
+
+    // --- BARBA CONFIG (DESKTOP) ---
+    barba.init({
+      debug: true,
+      timeout: 7000, // Défaut Barba = 2000ms. Augmenté pour WP/Hostinger qui peut être lent.
+      
       prevent: ({ el }) => {
-        return el.classList.contains('no-barba') || Boolean(el.closest('#wpadminbar'));
+        return el.classList.contains('no-barba') || el.closest('#wpadminbar'); 
       },
 
       transitions: [{
         name: "grid-transition",
-
+        
+        // 1. INITIALISATION DE LA PREMIÈRE PAGE
         once(data) {
-          initFittyWhenReady(data.next.container);
-          initTextReveal(data.next.container);
-          initPageFeatures(data.next.container);
+          // document.fonts.ready garantit que les Web Fonts sont chargées AVANT que
+          // Fitty ne calcule la taille du texte. Sans ça, Fitty mesure la police fallback
+          // et le texte déborde ou est mal dimensionné au premier rendu.
+          document.fonts.ready.then(() => {
+            initHeroTextResize();
+          });
+          initTextReveal();
+          initGallery();
 
           const tl = gsap.timeline({
-            onComplete: () => {
-              removeLoader();
-              ScrollTrigger.refresh();
-              scheduleLegoInit(data.next.container, 250);
-            }
+              onComplete: () => {
+                  const loader = document.querySelector('.site-loader');
+                  if (loader) loader.remove();
+
+                  setTimeout(() => {
+                      if ('requestIdleCallback' in window) {
+                          requestIdleCallback(() => initLegoSceneIfNeeded(), { timeout: 2000 });
+                      } else {
+                          initLegoSceneIfNeeded();
+                      }
+                  }, 300);
+              }
           });
 
-          const loader = document.querySelector('.site-loader');
-          if (loader) {
-            tl.to(loader, { duration: 0.45, autoAlpha: 0, ease: "power2.out" });
-          }
-
-          tl.from('header', { y: -14, autoAlpha: 0, duration: 0.5, ease: "power3.out", clearProps: 'transform,opacity,visibility' }, loader ? "-=0.3" : 0);
+          tl.to('.site-loader', { duration: 0.8, autoAlpha: 0, ease: "power2.inOut" })
+            .from('header', { y: -20, autoAlpha: 0, duration: 0.8, ease: "power3.out" }, "-=0.6"); 
 
           if (data.next.namespace === 'home') {
-            const titleTarget = data.next.container.querySelector('#name-element')?.parentNode;
-            const metas = data.next.container.querySelectorAll('#typewriter, .grid p');
-            if (titleTarget) {
-              tl.fromTo(titleTarget, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.65, ease: "power3.out", clearProps: 'transform' }, "-=0.35");
-            }
-            if (metas.length > 0) {
-              tl.fromTo(metas, { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, stagger: 0.08, ease: "power2.out", clearProps: 'transform' }, "-=0.45");
-            }
+              const titleElement = data.next.container.querySelector('#name-element');
+              const titleTarget = titleElement?.parentNode || titleElement; 
+              const metas = data.next.container.querySelectorAll('#typewriter, .grid p');
+
+              if (titleTarget) tl.fromTo(titleTarget, { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, ease: "power3.out" }, "-=0.6");
+              if (metas.length > 0) tl.fromTo(metas, { y: 25, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.12, ease: "power2.out" }, "-=0.8");
           } else {
-            tl.fromTo(data.next.container, { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "power2.out", clearProps: 'transform' }, "-=0.3");
+              tl.fromTo(data.next.container, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, ease: "power2.out" }, "-=0.5");
           }
         },
-
-        beforeLeave() {
-          try { destroyLegoScene(); } catch (e) { console.warn('[Barba] destroyLegoScene error:', e); }
-          try { cleanupTextReveal(); } catch (e) { console.warn('[Barba] cleanupTextReveal error:', e); }
-          try { cleanupGallery(); } catch (e) { console.warn('[Barba] cleanupGallery error:', e); }
-          try { cleanupAboutReveal(); } catch (e) { console.warn('[Barba] cleanupAboutReveal error:', e); }
+        
+        // 2. AVANT DE QUITTER : Nettoyage propre
+        // IMPORTANT : chaque cleanup EST dans un try...catch indépendant.
+        // Si un module n'existe pas sur la page courante et lève une erreur,
+        // Barba intercepte l'exception et ABANDONNE la transition → ancien container jamais retiré.
+        beforeLeave(data) {
+          try { destroyLegoScene();   } catch(e) { console.warn('[Barba] destroyLegoScene error:', e); }
+          try { cleanupTextReveal();  } catch(e) { console.warn('[Barba] cleanupTextReveal error:', e); }
+          try { cleanupGallery();     } catch(e) { console.warn('[Barba] cleanupGallery error:', e); }
+          try { cleanupAboutReveal(); } catch(e) { console.warn('[Barba] cleanupAboutReveal error:', e); }
+          // cleanupFitty() est intentionnellement ABSENT ici.
+          // L'appeler avant que la grille ne recouvre l'écran ferait sauter le CSS inline
+          // de Fitty et rétrécirait le texte sous les yeux de l'utilisateur.
+          // Il est appelé dans l'onComplete du leave, quand l'écran est totalement couvert.
         },
 
-        leave() {
-          const items = ensureGridOverlay();
+        // 3. LEAVE : On cache l'ancienne page avec l'overlay
+        async leave(data) {
+          console.log('🛑 1. LEAVE : La grille monte — fetch de la nouvelle page en cours...');
+          // On NE cache PAS data.current.container : la grille s'anime par-dessus la Page 1.
+          // La cacher avant que la grille soit complète créerait un "trou noir" visible.
+          ensureGridOverlay();
           const container = document.querySelector(TRANSITION_EL);
-          if (!container || items.length === 0) return Promise.resolve();
-
-          gsap.killTweensOf(items);
           gsap.set(container, { display: "grid" });
-          gsap.set(items, { opacity: 0 });
+          gsap.set(ITEM_CLASS, { autoAlpha: 0 });
 
-          return gsap.to(items, {
-            opacity: 1,
-            stagger: { amount: 0.16, from: "random", grid: [GRID_ROWS, GRID_COLS] },
-            duration: 0.18,
-            ease: "power2.out",
+          // Le "return" est crucial : Barba attend la fin de cette animation pour swapper le DOM
+          return gsap.to(ITEM_CLASS, {
+            autoAlpha: 1,
+            stagger: { amount: 0.3, from: "random", grid: [8, 9] },
+            duration: 0.3,
+            ease: "power2.inOut",
             onComplete: () => {
-              try { cleanupFitty(); } catch (e) { console.warn('[Barba] cleanupFitty error:', e); }
+              // La grille couvre 100% de l'écran : on peut nettoyer Fitty en toute sécurité.
+              // Les window.removeEventListener de Fitty sont exécutés sans flash visible.
+              try { cleanupFitty(); } catch(e) { console.warn('[Barba] cleanupFitty error:', e); }
             }
           });
         },
 
+        // 4. BEFORE ENTER : Le DOM a été swappé en sous-marin, on prépare la nouvelle page
         beforeEnter(data) {
+          console.log('✅ 2. DOM SWAPPÉ : On tue visuellement la page 1 derrière le rideau.');
+          
+          // LE CORRECTIF EST LÀ : La grille cache l'écran, on fait disparaître la Page 1 du flux.
+          // Elle ne gênera plus la Page 2, et Barba la supprimera proprement à la fin.
           gsap.set(data.current.container, { display: "none" });
+
           updateActiveMenu(data.next.url.href);
-          // Scroll instantané (évite un smooth-scroll lent derrière le rideau)
-          window.scrollTo({ top: 0, behavior: 'instant' });
-          gsap.set(data.next.container, { autoAlpha: 1, y: 16 });
+          window.scrollTo(0, 0);
+          initHeroTextResize(); 
+          
+          // La Page 2 prend sa place, prête à être révélée
+          gsap.set(data.next.container, { autoAlpha: 1, y: 20 });
         },
 
-        enter(data) {
-          const items = ensureGridOverlay();
+        // 5. ENTER : L'overlay s'en va, la nouvelle page apparaît
+        async enter(data) {
+          console.log('🟢 3. ENTER : La grille redescend — durée serveur OK.');
           const container = document.querySelector(TRANSITION_EL);
           const tl = gsap.timeline();
 
-          if (container && items.length > 0) {
-            gsap.killTweensOf(items);
-            tl.to(items, {
-              opacity: 0,
-              stagger: { amount: 0.14, from: "random", grid: [GRID_ROWS, GRID_COLS] },
-              duration: 0.18,
-              ease: "power2.in",
+          // La grille disparaît
+          tl.to(ITEM_CLASS, {
+              autoAlpha: 0,
+              stagger: { amount: 0.2, from: "random", grid: [8, 9] },
+              duration: 0.25,
+              ease: "power3.out",
               onComplete: () => gsap.set(container, { display: "none" })
-            });
-          }
+          });
 
+          // La Page 2 est déjà à autoAlpha:1 sous la grille.
+          // On anime seulement le y pour un effet de remontée fluide.
           tl.to(data.next.container, {
-            y: 0,
-            duration: 0.35,
-            ease: "power3.out",
-            clearProps: "transform"
-          }, "-=0.14");
+              y: 0,
+              duration: 0.5,
+              ease: "power2.out"
+          }, "-=0.25");
 
           return tl;
         },
 
+        // 6. AFTER : Tout est affiché, on relance les mécaniques
         after(data) {
-          initFittyWhenReady(data.next.container);
-          try { initTextReveal(data.next.container); } catch (e) { console.warn('[Barba] initTextReveal error:', e); }
-          initPageFeatures(data.next.container);
+          try { initTextReveal(); } catch(e) { console.warn('[Barba] initTextReveal error:', e); }
+          try { initGallery();    } catch(e) { console.warn('[Barba] initGallery error:', e); }
+          try { initTypewriter(); } catch(e) { console.warn('[Barba] initTypewriter error:', e); }
+          
+          try {
+            const aboutReveal = data.next.container.querySelector('#about-reveal');
+            if (aboutReveal) initAboutReveal();
+          } catch(e) { console.warn('[Barba] initAboutReveal error:', e); }
 
-          // Un seul refresh ScrollTrigger après le rendu complet
-          requestAnimationFrame(() => ScrollTrigger.refresh());
-          scheduleLegoInit(data.next.container, 150);
+          try {
+            initProjectFilters(data.next.container);
+          } catch(e) { console.warn('[Barba] initProjectFilters error:', e); }
+          
+          try { if (window.initMenuToggle) window.initMenuToggle(); } catch(e) { console.warn('[Barba] initMenuToggle error:', e); }
+          
+          const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+          const isSlowConnection = connection && (connection.saveData || ['slow-2g', '2g', '3g'].includes(connection.effectiveType));
+          const delay = isSlowConnection ? 2000 : 100;
+
+          setTimeout(() => {
+            if ('requestIdleCallback' in window) {
+              requestIdleCallback(() => initLegoSceneIfNeeded(data.next.container), { timeout: 3000 });
+            } else {
+              initLegoSceneIfNeeded(data.next.container);
+            }
+          }, delay);
         }
       }]
     });
-  }
-}
+
+    } // Fin Desktop
+} // Fin Guard
