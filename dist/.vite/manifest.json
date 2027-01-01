@@ -26,7 +26,7 @@
     "src": "resources/font/wikoliapixel-regular.otf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-CmYd1JCr.js",
+    "file": "assets/app-Sj-XeW9c.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -43,7 +43,7 @@
     ]
   },
   "resources/js/lego-scene.js": {
-    "file": "assets/lego-scene-CfbQnhNJ.js",
+    "file": "assets/lego-scene-DluYODaF.js",
     "name": "lego-scene",
     "src": "resources/js/lego-scene.js",
     "isDynamicEntry": true

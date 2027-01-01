@@ -149,24 +149,27 @@ class LegoSimulation {
     }
 
     createTextPlane() {
-        // Créer un canvas pour dessiner le texte (optimisé: 512x128 au lieu de 2048x512)
+        // Canvas haute résolution pour un texte net même en vue rasante
         const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 128;
+        canvas.width = 2048;
+        canvas.height = 512;
         const ctx = canvas.getContext('2d');
         
         // Fond complètement transparent
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         
         // Dessiner le texte au centre
-        ctx.fillStyle = 'rgba(168, 85, 247, 0.5)';
-        ctx.font = '8px Arial';
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.55)';
+        ctx.font = '64px Arial';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('option/alt + G pour une surprise ;)', canvas.width / 2, canvas.height / 2);
         
         // Créer la texture
         const texture = new CanvasTexture(canvas);
+        if (this.renderer) {
+            texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+        }
         texture.needsUpdate = true;
         
         // Créer le matériau transparent
